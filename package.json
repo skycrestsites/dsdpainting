@@ -1,0 +1,11 @@
+{
+  "name": "dsdpainting",
+  "private": true,
+  "version": "1.0.0",
+  "description": "DSD Paintings website (www.dsdpaintings.com): static build, no dependencies.",
+  "type": "module",
+  "scripts": {
+    "build": "node build.mjs",
+    "dev": "node build.mjs && npx --yes serve -l 8080 dist"
+  }
+}

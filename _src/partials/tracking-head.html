@@ -1,0 +1,42 @@
+<!-- Ad attribution: keeps ad_* / utm_* / click ids for the whole visit so the quote form can send them. -->
+  <script>
+  (function(){
+    try {
+      var KEYS = [
+        'ad_source','ad_medium','ad_campaign','ad_content','ad_term',
+        'utm_source','utm_medium','utm_campaign','utm_content','utm_term',
+        'placement','fbclid','gclid','msclkid'
+      ];
+      var keep = {};
+      try {
+        var q = window.location.search;
+        if (q && q.length > 1) {
+          var p = new URLSearchParams(q);
+          KEYS.forEach(function(k){ var v = p.get(k); if (v) keep[k] = v; });
+        }
+      } catch (e) {}
+      var stored = {};
+      try { var s = sessionStorage.getItem('dsd_attr'); if (s) stored = JSON.parse(s) || {}; } catch (e) {}
+      var merged = {};
+      KEYS.forEach(function(k){
+        if (keep[k]) merged[k] = keep[k];
+        else if (stored[k]) merged[k] = stored[k];
+      });
+      if (Object.keys(merged).length) {
+        window.__dsdAttr = merged;
+        try { sessionStorage.setItem('dsd_attr', JSON.stringify(merged)); } catch (e) {}
+      }
+    } catch (e) {}
+  })();
+  </script>
+
+  <!-- Meta Pixel -->
+  <script>
+  !function(f,b,e,v,n,t,s){if(f.fbq)return;n=f.fbq=function(){n.callMethod?n.callMethod.apply(n,arguments):n.queue.push(arguments)};if(!f._fbq)f._fbq=n;n.push=n;n.loaded=!0;n.version='2.0';n.queue=[];t=b.createElement(e);t.async=!0;t.src=v;s=b.getElementsByTagName(e)[0];s.parentNode.insertBefore(t,s)}(window,document,'script','https://connect.facebook.net/en_US/fbevents.js');
+  fbq('init', '1248842606614853');
+  fbq('track', 'PageView');
+  window.addEventListener('message', function (event) {
+    if (event.data && event.data.type === 'form-submitted') fbq('track', 'Lead');
+  });
+  </script>
+  <noscript><img height="1" width="1" style="display:none" alt="" src="https://www.facebook.com/tr?id=1248842606614853&amp;ev=PageView&amp;noscript=1"></noscript>

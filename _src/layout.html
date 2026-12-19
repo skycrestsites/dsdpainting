@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <script>document.documentElement.classList.add("js")</script>
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{{title}}</title>
+  <meta name="description" content="{{description}}">
+  <link rel="canonical" href="{{canonical}}">
+  <meta name="robots" content="index, follow, max-image-preview:large">
+  <meta name="theme-color" content="#0b0b0b">
+  <meta name="author" content="DSD Paintings">
+
+  <!-- Local SEO -->
+  <meta name="geo.region" content="US-MD">
+  <meta name="geo.placename" content="Severn, Maryland">
+  <meta name="geo.position" content="39.1371;-76.6983">
+  <meta name="ICBM" content="39.1371, -76.6983">
+
+  <!-- Social sharing -->
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="DSD Paintings">
+  <meta property="og:locale" content="en_US">
+  <meta property="og:title" content="{{title}}">
+  <meta property="og:description" content="{{description}}">
+  <meta property="og:url" content="{{canonical}}">
+  <meta property="og:image" content="{{site}}/assets/images/og-image.jpg">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="Black, white and gold metallic epoxy floor by DSD Paintings">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="{{title}}">
+  <meta name="twitter:description" content="{{description}}">
+  <meta name="twitter:image" content="{{site}}/assets/images/og-image.jpg">
+
+  <link rel="icon" type="image/png" sizes="64x64" href="/assets/images/icons/favicon-64.png">
+  <link rel="apple-touch-icon" href="/assets/images/icons/apple-touch-icon.png">
+  <link rel="manifest" href="/site.webmanifest">
+
+  {{> tracking-head}}
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anton&family=DM+Sans:wght@400;500;600&family=Montserrat:ital,wght@0,500;0,600;0,700;0,800;1,700;1,800&family=Oswald:wght@400;500;600;700&display=swap">
+  <link rel="stylesheet" href="/assets/css/styles.css">
+  <script src="/assets/js/main.js" defer></script>
+
+  {{schema}}
+</head>
+<body class="page-{{slug}}">
+  <a class="skip-link" href="#main">Skip to content</a>
+  {{> header}}
+
+  <main id="main">
+{{content}}
+  </main>
+
+  {{> footer}}
+  {{> tracking-body}}
+</body>
+</html>

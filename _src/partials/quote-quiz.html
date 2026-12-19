@@ -1,0 +1,654 @@
+<style>
+  .dsd-embed * { margin: 0; padding: 0; box-sizing: border-box; }
+  .dsd-embed { font-family: 'DM Sans', sans-serif; background: #0D0D0D; color: #E8E8E8; padding: 58px 24px 20px; border-radius: 20px; position: relative; overflow: hidden; max-width: 720px; margin: 0 auto 0; }
+  .dsd-embed::before { content: ''; position: absolute; inset: 0; background: radial-gradient(ellipse at 20% 50%, rgba(107,191,42,0.04) 0%, transparent 60%), radial-gradient(ellipse at 80% 20%, rgba(107,191,42,0.03) 0%, transparent 50%); pointer-events: none; z-index: 0; }
+  /* Financing tab — hangs from the top edge of the form */
+  .dsd-embed .dsd-finance { position: absolute; top: 0; right: 24px; z-index: 2; display: flex; align-items: center; gap: 9px; padding: 9px 14px 10px; background: #1A1A1A; border: 1px solid #2A2A2A; border-top: none; border-radius: 0 0 10px 10px; font-size: 0.74rem; font-weight: 500; color: #BDBDBD; letter-spacing: 0.02em; line-height: 1; white-space: nowrap; }
+  /* Afterpay logo drawn through a mask so the shine only lights up the logo itself */
+  .dsd-embed .dsd-ap { display: block; width: 73px; height: 14px; flex-shrink: 0;
+    background: linear-gradient(110deg, #D4D4D4 0%, #D4D4D4 40%, #FFFFFF 50%, #D4D4D4 60%, #D4D4D4 100%);
+    background-size: 300% 100%; background-position: 100% 0;
+    -webkit-mask-image: var(--dsd-ap-logo); mask-image: var(--dsd-ap-logo);
+    -webkit-mask-size: 100% 100%; mask-size: 100% 100%;
+    -webkit-mask-repeat: no-repeat; mask-repeat: no-repeat;
+    animation: dsdShine 5.5s ease-in-out 1.2s infinite; }
+  @keyframes dsdShine { 0% { background-position: 100% 0; } 30% { background-position: 0% 0; } 100% { background-position: 0% 0; } }
+  @media (prefers-reduced-motion: reduce) { .dsd-embed .dsd-ap { animation: none; } }
+  .dsd-embed .dsd-inner { position: relative; z-index: 1; width: 100%; max-width: 640px; margin: 0 auto; }
+  .dsd-embed .dsd-header { text-align: center; margin-bottom: 22px; }
+  .dsd-embed .dsd-header h2 { font-family: 'Oswald', sans-serif; font-weight: 700; font-size: clamp(1.5rem, 4vw, 2.4rem); text-transform: uppercase; letter-spacing: 0.02em; line-height: 1.15; margin-bottom: 8px; }
+  .dsd-embed .dsd-header .dsd-white { color: #FFFFFF; }
+  .dsd-embed .dsd-header .dsd-green { color: #6BBF2A; }
+  .dsd-embed .dsd-header .dsd-sub { font-size: 0.95rem; color: #999; letter-spacing: 0.03em; }
+  .dsd-embed .dsd-progress { width: 100%; height: 4px; background: #2A2A2A; border-radius: 4px; overflow: hidden; margin-bottom: 0; }
+  .dsd-embed .dsd-progress-fill { height: 100%; background: linear-gradient(90deg, #6BBF2A, #8AE44A); border-radius: 4px; transition: width 0.5s cubic-bezier(0.22, 1, 0.36, 1); box-shadow: 0 0 12px rgba(107,191,42,0.4); }
+  .dsd-embed .dsd-card { background: #141414; border: 1px solid #2A2A2A; border-radius: 0 0 16px 16px; padding: 32px 32px 28px; position: relative; overflow: hidden; }
+  .dsd-embed .dsd-card::before { content: ''; position: absolute; top: 0; left: 0; right: 0; height: 1px; background: linear-gradient(90deg, transparent, #6BBF2A, transparent); opacity: 0.3; }
+  .dsd-embed .dsd-back { display: inline-flex; align-items: center; gap: 6px; background: none; border: none; color: #999; font-family: 'DM Sans', sans-serif; font-size: 0.85rem; cursor: pointer; padding: 4px 0; margin-bottom: 18px; transition: color 0.2s; }
+  .dsd-embed .dsd-back:hover { color: #6BBF2A; }
+  .dsd-embed .dsd-back svg { width: 16px; height: 16px; }
+  .dsd-embed .dsd-back.dsd-hidden { display: none; }
+  .dsd-embed .dsd-step { display: none; }
+  .dsd-embed .dsd-step.dsd-active { display: block; animation: dsdFadeUp 0.4s ease-out; }
+  @keyframes dsdFadeUp { from { opacity: 0; transform: translateY(16px); } to { opacity: 1; transform: translateY(0); } }
+  .dsd-embed .dsd-step-label { font-size: 0.82rem; color: #999; margin-bottom: 4px; letter-spacing: 0.04em; }
+  .dsd-embed .dsd-step-title { font-family: 'Oswald', sans-serif; font-weight: 600; font-size: clamp(1.15rem, 3vw, 1.5rem); text-transform: uppercase; color: #FFFFFF; margin-bottom: 20px; line-height: 1.2; }
+  .dsd-embed .dsd-label { display: block; font-size: 0.9rem; font-weight: 500; color: #E8E8E8; margin-bottom: 8px; }
+  .dsd-embed .dsd-req { color: #6BBF2A; margin-left: 2px; }
+  .dsd-embed .dsd-optional { color: #666; font-weight: 400; font-size: 0.8rem; margin-left: 6px; }
+  .dsd-embed textarea, .dsd-embed input[type="text"], .dsd-embed input[type="email"], .dsd-embed input[type="tel"] { width: 100%; background: #1A1A1A; border: 1px solid #2A2A2A; border-radius: 10px; padding: 15px 16px; font-family: 'DM Sans', sans-serif; font-size: 16px; color: #FFFFFF; outline: none; transition: border-color 0.25s, box-shadow 0.25s; -webkit-appearance: none; }
+  .dsd-embed textarea:focus, .dsd-embed input:focus { border-color: #6BBF2A; box-shadow: 0 0 0 3px rgba(107,191,42,0.15); }
+  .dsd-embed textarea::placeholder, .dsd-embed input::placeholder { color: #555; }
+  .dsd-embed textarea { resize: vertical; min-height: 90px; }
+  .dsd-embed .dsd-radios { display: flex; flex-direction: column; gap: 10px; }
+  .dsd-embed .dsd-radio { position: relative; cursor: pointer; }
+  .dsd-embed .dsd-radio input { position: absolute; opacity: 0; width: 0; height: 0; }
+  .dsd-embed .dsd-radio-label { display: flex; align-items: center; gap: 14px; padding: 15px 18px; background: #1A1A1A; border: 1px solid #2A2A2A; border-radius: 10px; font-size: 0.95rem; color: #E8E8E8; transition: all 0.25s; cursor: pointer; }
+  .dsd-embed .dsd-radio-label:hover { border-color: #444; background: #1e1e1e; }
+  .dsd-embed .dsd-radio input:checked + .dsd-radio-label { border-color: #6BBF2A; background: rgba(107,191,42,0.08); color: #FFFFFF; box-shadow: 0 0 0 3px rgba(107,191,42,0.15); }
+  .dsd-embed .dsd-radio input:focus-visible + .dsd-radio-label { border-color: #6BBF2A; }
+  .dsd-embed .dsd-dot { width: 20px; height: 20px; border-radius: 50%; border: 2px solid #2A2A2A; display: flex; align-items: center; justify-content: center; flex-shrink: 0; transition: border-color 0.25s; }
+  .dsd-embed .dsd-dot::after { content: ''; width: 10px; height: 10px; border-radius: 50%; background: #6BBF2A; transform: scale(0); transition: transform 0.25s cubic-bezier(0.34,1.56,0.64,1); }
+  .dsd-embed .dsd-radio input:checked + .dsd-radio-label .dsd-dot { border-color: #6BBF2A; }
+  .dsd-embed .dsd-radio input:checked + .dsd-radio-label .dsd-dot::after { transform: scale(1); }
+  /* Budget options: price on top, short descriptor underneath */
+  .dsd-embed .dsd-radio-text { display: flex; flex-direction: column; gap: 2px; line-height: 1.3; }
+  .dsd-embed .dsd-price { font-weight: 600; font-size: 1rem; color: #FFFFFF; }
+  .dsd-embed .dsd-price-note { font-size: 0.83rem; color: #999; }
+  .dsd-embed .dsd-radio input:checked + .dsd-radio-label .dsd-price-note { color: #BDBDBD; }
+  .dsd-embed .dsd-fields-row { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-top: 16px; }
+  @media (max-width: 520px) { .dsd-embed .dsd-fields-row { grid-template-columns: 1fr; } }
+  .dsd-embed .dsd-phone-wrap { position: relative; }
+  .dsd-embed .dsd-phone-wrap input { padding-left: 48px; }
+  .dsd-embed .dsd-phone-flag { position: absolute; left: 16px; top: 50%; transform: translateY(-50%); font-size: 0.9rem; color: #999; pointer-events: none; }
+  .dsd-embed .dsd-btn-row { margin-top: 22px; }
+  .dsd-embed .dsd-next-btn, .dsd-embed .dsd-submit-btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; padding: 16px 32px; font-family: 'DM Sans', sans-serif; font-weight: 600; font-size: 1rem; border: none; border-radius: 10px; cursor: pointer; background: #6BBF2A; color: #0D0D0D; letter-spacing: 0.02em; transition: all 0.3s; }
+  .dsd-embed .dsd-next-btn:hover, .dsd-embed .dsd-submit-btn:hover { background: #5AA623; transform: translateY(-1px); box-shadow: 0 6px 20px rgba(107,191,42,0.3); }
+  .dsd-embed .dsd-next-btn:active, .dsd-embed .dsd-submit-btn:active { transform: translateY(0); }
+  .dsd-embed .dsd-next-btn svg, .dsd-embed .dsd-submit-btn svg { width: 16px; height: 16px; }
+  @media (max-width: 520px) {
+    .dsd-embed .dsd-next-btn, .dsd-embed .dsd-submit-btn, .dsd-embed .dsd-open-cal-btn { width: 100%; }
+  }
+  .dsd-embed .dsd-trust { font-size: 0.85rem; color: #999; margin-bottom: 14px; display: flex; align-items: flex-start; gap: 8px; line-height: 1.45; }
+  .dsd-embed .dsd-trust svg { width: 16px; height: 16px; flex-shrink: 0; color: #6BBF2A; margin-top: 2px; }
+  .dsd-embed .dsd-consent-note { font-size: 0.72rem; color: #666; line-height: 1.5; margin-top: 14px; max-width: 560px; }
+  .dsd-embed .dsd-consent-note a { color: #6BBF2A; text-decoration: none; }
+  .dsd-embed .dsd-err { color: #E85454; font-size: 0.82rem; margin-top: 6px; display: none; }
+  .dsd-embed .dsd-err.dsd-show { display: block; }
+  .dsd-embed .dsd-field-err { border-color: #E85454 !important; }
+  .dsd-embed .dsd-book-status { display: flex; align-items: center; gap: 12px; padding: 16px 20px; border-radius: 10px; margin-bottom: 20px; font-size: 0.95rem; }
+  .dsd-embed .dsd-book-status.dsd-booked { background: rgba(107,191,42,0.08); border: 1px solid rgba(107,191,42,0.25); color: #FFFFFF; }
+  .dsd-embed .dsd-book-status .dsd-status-icon { width: 24px; height: 24px; border-radius: 50%; display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
+  .dsd-embed .dsd-book-status.dsd-booked .dsd-status-icon { background: rgba(107,191,42,0.25); }
+  .dsd-embed .dsd-book-status .dsd-status-icon svg { width: 14px; height: 14px; }
+  .dsd-embed .dsd-open-cal-btn { display: inline-flex; align-items: center; justify-content: center; gap: 10px; padding: 16px 36px; font-family: 'DM Sans', sans-serif; font-weight: 600; font-size: 1rem; border: none; border-radius: 10px; cursor: pointer; background: #6BBF2A; color: #0D0D0D; letter-spacing: 0.02em; transition: all 0.3s; }
+  .dsd-embed .dsd-open-cal-btn:hover { background: #5AA623; transform: translateY(-1px); box-shadow: 0 6px 20px rgba(107,191,42,0.3); }
+  .dsd-embed .dsd-open-cal-btn svg { width: 18px; height: 18px; }
+  .dsd-overlay { display: none; position: fixed; inset: 0; z-index: 10000; background: rgba(0,0,0,0.85); backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px); align-items: center; justify-content: center; padding: 20px; }
+  .dsd-overlay.dsd-open { display: flex; animation: dsdOverlayIn 0.3s ease-out; }
+  @keyframes dsdOverlayIn { from { opacity: 0; } to { opacity: 1; } }
+  .dsd-overlay-card { position: relative; width: 100%; max-width: 620px; max-height: 92vh; background: #141414; border: 1px solid #2A2A2A; border-radius: 16px; overflow: hidden; display: flex; flex-direction: column; animation: dsdCardIn 0.35s cubic-bezier(0.22, 1, 0.36, 1); }
+  @keyframes dsdCardIn { from { opacity: 0; transform: scale(0.95) translateY(20px); } to { opacity: 1; transform: scale(1) translateY(0); } }
+  .dsd-overlay-header { display: flex; align-items: center; justify-content: space-between; padding: 18px 24px; border-bottom: 1px solid #2A2A2A; flex-shrink: 0; }
+  .dsd-overlay-header h3 { font-family: 'Oswald', sans-serif; font-weight: 600; font-size: 1.1rem; text-transform: uppercase; color: #FFFFFF; }
+  .dsd-overlay-close { background: #1A1A1A; border: 1px solid #2A2A2A; border-radius: 8px; width: 36px; height: 36px; display: flex; align-items: center; justify-content: center; cursor: pointer; color: #999; transition: all 0.2s; flex-shrink: 0; }
+  .dsd-overlay-close:hover { background: #222; color: #FFF; border-color: #444; }
+  .dsd-overlay-close svg { width: 18px; height: 18px; }
+  .dsd-overlay-body { flex: 1 1 auto; overflow-y: auto; -webkit-overflow-scrolling: touch; padding: 0; min-height: 0; }
+  .dsd-overlay-body iframe { width: 100%; height: 700px; border: none; display: block; }
+  .dsd-overlay-footer { padding: 14px 24px; border-top: 1px solid #2A2A2A; flex-shrink: 0; }
+  .dsd-overlay-footer .dsd-close-confirmed-btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; width: 100%; padding: 14px; font-family: 'DM Sans', sans-serif; font-weight: 600; font-size: 0.95rem; border: none; border-radius: 10px; cursor: pointer; background: #6BBF2A; color: #0D0D0D; letter-spacing: 0.02em; transition: all 0.3s; animation: dsdFadeUp 0.4s ease-out; }
+  .dsd-overlay-footer .dsd-close-confirmed-btn:hover { background: #5AA623; transform: translateY(-1px); box-shadow: 0 6px 20px rgba(107,191,42,0.3); }
+  .dsd-embed .dsd-thanks { display: none; text-align: center; padding: 36px 20px; animation: dsdFadeUp 0.5s ease-out; }
+  .dsd-embed .dsd-thanks.dsd-active { display: block; }
+  .dsd-embed .dsd-check { width: 72px; height: 72px; border-radius: 50%; background: linear-gradient(135deg, #6BBF2A, #8AE44A); display: flex; align-items: center; justify-content: center; margin: 0 auto 24px; box-shadow: 0 0 40px rgba(107,191,42,0.3); }
+  .dsd-embed .dsd-check svg { width: 36px; height: 36px; stroke: #0D0D0D; stroke-width: 3; fill: none; }
+  .dsd-embed .dsd-thanks h3 { font-family: 'Oswald', sans-serif; font-weight: 700; font-size: 1.8rem; text-transform: uppercase; color: #FFFFFF; margin-bottom: 12px; }
+  .dsd-embed .dsd-thanks p { color: #999; font-size: 0.95rem; line-height: 1.6; max-width: 420px; margin: 0 auto; }
+  .dsd-embed .dsd-footer { text-align: center; margin-top: 20px; font-size: 0.75rem; color: #444; letter-spacing: 0.03em; }
+  .dsd-embed .dsd-footer a { color: #6BBF2A; text-decoration: none; }
+  @media (max-width: 520px) {
+    .dsd-overlay { padding: 0; }
+    .dsd-overlay-card { max-height: 100vh; height: 100vh; border-radius: 0; border: none; }
+    .dsd-overlay-body iframe { height: 620px; }
+    .dsd-embed { padding: 54px 16px 16px; border-radius: 14px; }
+    .dsd-embed .dsd-finance { right: 50%; transform: translateX(50%); }
+    .dsd-embed .dsd-card { padding: 24px 18px 22px; }
+  }
+</style>
+<div class="dsd-embed">
+<div class="dsd-finance">
+<span>We offer financing</span>
+<span aria-label="Afterpay" class="dsd-ap" role="img" style="--dsd-ap-logo:url(data:image/png;base64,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)"></span>
+</div>
+<div class="dsd-inner">
+<div class="dsd-header">
+<h2><span class="dsd-white">It's time to</span><br/><span class="dsd-green">Do Something Different.</span></h2>
+<p class="dsd-sub">This is not an upgrade. It's a statement.</p>
+</div>
+<div class="dsd-progress">
+<div class="dsd-progress-fill" id="dsdProgress" style="width:25%"></div>
+</div>
+<div class="dsd-card">
+<button class="dsd-back dsd-hidden" id="dsdBack" type="button">
+<svg fill="none" stroke="currentColor" stroke-linecap="round" stroke-width="2" viewbox="0 0 24 24"><path d="M19 12H5M12 19l-7-7 7-7"></path></svg> Back
+      </button>
+<form autocomplete="on" id="dsdForm" novalidate="">
+<!-- STEP 1 — Space (zero-friction entry) -->
+<div class="dsd-step dsd-active" data-step="1">
+<p class="dsd-step-label">Step 1 of 4</p>
+<h3 class="dsd-step-title">Which space are you transforming?</h3>
+<div class="dsd-radios">
+<label class="dsd-radio"><input name="space" type="radio" value="Garage"/><span class="dsd-radio-label"><span class="dsd-dot"></span>Garage</span></label>
+<label class="dsd-radio"><input name="space" type="radio" value="Basement"/><span class="dsd-radio-label"><span class="dsd-dot"></span>Basement</span></label>
+<label class="dsd-radio"><input name="space" type="radio" value="Living space (kitchen, foyer, living room)"/><span class="dsd-radio-label"><span class="dsd-dot"></span>Living space — kitchen, foyer, living room</span></label>
+<label class="dsd-radio"><input name="space" type="radio" value="Whole home"/><span class="dsd-radio-label"><span class="dsd-dot"></span>Whole home</span></label>
+<label class="dsd-radio"><input name="space" type="radio" value="Commercial space"/><span class="dsd-radio-label"><span class="dsd-dot"></span>Commercial space</span></label>
+</div>
+<div class="dsd-err" id="dsdErr1">Please choose a space to continue.</div>
+<div class="dsd-btn-row">
+<button class="dsd-next-btn" data-next="1" type="button">Continue <svg fill="none" stroke="currentColor" stroke-linecap="round" stroke-width="2.5" viewbox="0 0 24 24"><path d="M5 12h14M12 5l7 7-7 7"></path></svg></button>
+</div>
+</div>
+<!-- STEP 2 — Contact Info (partial lead fires here) -->
+<div class="dsd-step" data-step="2">
+<p class="dsd-step-label">Step 2 of 4</p>
+<h3 class="dsd-step-title">Where should we send your consultation details?</h3>
+<p class="dsd-trust">
+<svg fill="none" stroke="currentColor" stroke-linecap="round" stroke-width="2.5" viewbox="0 0 24 24"><rect height="11" rx="2" width="18" x="3" y="11"></rect><path d="M7 11V7a5 5 0 0110 0v4"></path></svg>
+<span>Derwin reviews every request personally. No call center, no spam, no sales floor.</span>
+</p>
+<div>
+<label class="dsd-label" for="dsdName">What is your name? <span class="dsd-req">*</span></label>
+<input autocapitalize="words" autocomplete="name" id="dsdName" name="full_name" placeholder="John Doe" type="text"/>
+<div class="dsd-err" id="dsdErrName">Please enter your name.</div>
+</div>
+<div class="dsd-fields-row">
+<div>
+<label class="dsd-label" for="dsdEmail">Email address <span class="dsd-req">*</span></label>
+<input autocapitalize="off" autocomplete="email" id="dsdEmail" inputmode="email" name="email" placeholder="name@email.com" spellcheck="false" type="email"/>
+<div class="dsd-err" id="dsdErrEmail">Please enter a valid email address.</div>
+</div>
+<div>
+<label class="dsd-label" for="dsdPhone">Phone number <span class="dsd-req">*</span></label>
+<div class="dsd-phone-wrap">
+<span class="dsd-phone-flag">🇺🇸</span>
+<input autocomplete="tel" id="dsdPhone" inputmode="tel" name="phone" placeholder="(123) 456-7890" type="tel"/>
+</div>
+<div class="dsd-err" id="dsdErrPhone">Please enter a 10-digit phone number.</div>
+</div>
+</div>
+<div class="dsd-btn-row">
+<button class="dsd-next-btn" data-next="2" type="button">Continue <svg fill="none" stroke="currentColor" stroke-linecap="round" stroke-width="2.5" viewbox="0 0 24 24"><path d="M5 12h14M12 5l7 7-7 7"></path></svg></button>
+<p class="dsd-consent-note">
+              By continuing, you agree to receive service-related texts from DSD Paintings about your consultation. Msg & data rates may apply. Reply STOP to opt out, HELP for help. See our <a href="/privacy-policy-1" rel="noopener" target="_blank">Privacy Policy</a> and <a href="/terms-of-service-1" rel="noopener" target="_blank">Terms</a>.
+            </p>
+</div>
+</div>
+<!-- STEP 3 — Timeline -->
+<div class="dsd-step" data-step="3">
+<p class="dsd-step-label">Step 3 of 4</p>
+<h3 class="dsd-step-title">How soon are you looking to get your floors done?</h3>
+<div class="dsd-radios">
+<label class="dsd-radio"><input name="timeline" type="radio" value="In the next 30 days"/><span class="dsd-radio-label"><span class="dsd-dot"></span>In the next 30 days.</span></label>
+<label class="dsd-radio"><input name="timeline" type="radio" value="In the next 3 months"/><span class="dsd-radio-label"><span class="dsd-dot"></span>In the next 3 months.</span></label>
+<label class="dsd-radio"><input name="timeline" type="radio" value="Longer than 3 months"/><span class="dsd-radio-label"><span class="dsd-dot"></span>Longer than 3 months.</span></label>
+</div>
+<div class="dsd-err" id="dsdErr3">Please select a timeline.</div>
+<div class="dsd-btn-row">
+<button class="dsd-next-btn" data-next="3" type="button">Continue <svg fill="none" stroke="currentColor" stroke-linecap="round" stroke-width="2.5" viewbox="0 0 24 24"><path d="M5 12h14M12 5l7 7-7 7"></path></svg></button>
+</div>
+</div>
+<!-- STEP 4 — Budget + optional detail + Proceed to Calendar -->
+<div class="dsd-step" data-step="4">
+<p class="dsd-step-label">Step 4 of 4</p>
+<h3 class="dsd-step-title">What is the budget for your bespoke metallic project?</h3>
+<div class="dsd-radios">
+<label class="dsd-radio"><input name="budget" type="radio" value="$8,000+ - Custom garage"/><span class="dsd-radio-label"><span class="dsd-dot"></span><span class="dsd-radio-text"><span class="dsd-price">$8,000+</span><span class="dsd-price-note">Custom garage</span></span></span></label>
+<label class="dsd-radio"><input name="budget" type="radio" value="$15,000 - One main area"/><span class="dsd-radio-label"><span class="dsd-dot"></span><span class="dsd-radio-text"><span class="dsd-price">$15,000</span><span class="dsd-price-note">One main area</span></span></span></label>
+<label class="dsd-radio"><input name="budget" type="radio" value="$20,000-$25,000 - A few connected areas"/><span class="dsd-radio-label"><span class="dsd-dot"></span><span class="dsd-radio-text"><span class="dsd-price">$20,000–$25,000</span><span class="dsd-price-note">A few connected areas</span></span></span></label>
+<label class="dsd-radio"><input name="budget" type="radio" value="$30,000+ - Multiple rooms"/><span class="dsd-radio-label"><span class="dsd-dot"></span><span class="dsd-radio-text"><span class="dsd-price">$30,000+</span><span class="dsd-price-note">Multiple rooms</span></span></span></label>
+<label class="dsd-radio"><input name="budget" type="radio" value="$50,000+ - Very large spaces or detailed designs"/><span class="dsd-radio-label"><span class="dsd-dot"></span><span class="dsd-radio-text"><span class="dsd-price">$50,000+</span><span class="dsd-price-note">Very large spaces or detailed designs</span></span></span></label>
+<label class="dsd-radio"><input name="budget" type="radio" value="$60,000+ - Major projects or custom work"/><span class="dsd-radio-label"><span class="dsd-dot"></span><span class="dsd-radio-text"><span class="dsd-price">$60,000+</span><span class="dsd-price-note">Major projects or custom work</span></span></span></label>
+<label class="dsd-radio"><input name="budget" type="radio" value="Not sure yet - Help me price my space"/><span class="dsd-radio-label"><span class="dsd-dot"></span><span class="dsd-radio-text"><span class="dsd-price">Not sure yet</span><span class="dsd-price-note">Help me price my space</span></span></span></label>
+</div>
+<div class="dsd-err" id="dsdErr4">Please select a budget range.</div>
+<div style="margin-top:20px;">
+<label class="dsd-label" for="dsdDesc">Anything else we should know?<span class="dsd-optional">optional</span></label>
+<textarea id="dsdDesc" name="project_description" placeholder="The look you're going for, square footage, condition of the slab..."></textarea>
+</div>
+<div class="dsd-btn-row">
+<button class="dsd-open-cal-btn" id="dsdProceedBtn" type="button">
+<svg fill="none" stroke="currentColor" stroke-linecap="round" stroke-width="2" viewbox="0 0 24 24"><rect height="18" rx="2" width="18" x="3" y="4"></rect><path d="M16 2v4M8 2v4M3 10h18"></path></svg>
+              Proceed to Calendar Booking
+            </button>
+</div>
+</div>
+</form>
+<div class="dsd-thanks" id="dsdThanks">
+<div class="dsd-check"><svg viewbox="0 0 24 24"><polyline points="20 6 9 17 4 12"></polyline></svg></div>
+<h3>You're In.</h3>
+<p>Your request is submitted and your consultation is booked. We'll see you soon to talk through your bespoke metallic floor.</p>
+</div>
+</div>
+<div class="dsd-footer">
+      Developed by <a href="#">Digital Frenzy</a>  | 
+      <a href="/privacy-policy-1" rel="noopener" target="_blank">Privacy Policy</a>  | 
+      <a href="/terms-of-service-1" rel="noopener" target="_blank">Terms of Service</a>
+</div>
+</div>
+</div>
+<!-- Calendar Popup Overlay -->
+<div class="dsd-overlay" id="dsdOverlay">
+<div class="dsd-overlay-card">
+<div class="dsd-overlay-header">
+<h3>Book Your Design Consultation</h3>
+<button class="dsd-overlay-close" id="dsdOverlayClose" title="Close" type="button">
+<svg fill="none" stroke="currentColor" stroke-linecap="round" stroke-width="2" viewbox="0 0 24 24"><path d="M18 6L6 18M6 6l12 12"></path></svg>
+</button>
+</div>
+<div class="dsd-overlay-body">
+<iframe allow="payment" id="dsdCalIframe" loading="lazy" src="" title="Booking calendar"></iframe>
+</div>
+<div class="dsd-overlay-footer">
+<button class="dsd-close-confirmed-btn" id="dsdFooterBtn" type="button">
+        I've Booked My Consultation ✓
+      </button>
+</div>
+</div>
+</div>
+<script>
+(function() {
+  'use strict';
+
+  var TOTAL_STEPS = 4;
+  var step = 1;
+  var WEBHOOK_URL = 'https://services.leadconnectorhq.com/hooks/QerjQND5NzCrmZ7Ny2Np/webhook-trigger/fa4c8cd3-7869-4339-a652-cc25dcb96a3c';
+  var CAL_URL = 'https://api.leadconnectorhq.com/widget/booking/0JjnJ1XfHyJ2SFbSVsNn';
+
+  var DSD_LEAD_ID = 'dsd_' + Date.now() + '_' + Math.random().toString(36).slice(2, 10);
+  var partialSent = false;
+  var partialFingerprint = '';
+  var fullSent = false;
+
+  function $(id) { return document.getElementById(id); }
+  function qa(sel) { return document.querySelectorAll(sel); }
+
+  /* ---------- Attribution capture ----------
+     Squarespace strips utm_source / utm_medium / utm_campaign SERVER-SIDE, before
+     any script can read them (utm_content and utm_term survive). So ad links use
+     ad_source / ad_medium / ad_campaign, which Squarespace doesn't recognise and
+     leaves alone. Each key falls back to its utm_ equivalent so older links and
+     non-Squarespace pages still work. */
+  var ATTR = (function() {
+    var early = {};
+    try { if (window.__dsdAttr) early = window.__dsdAttr; } catch (e) {}
+    if (!early || !Object.keys(early).length) {
+      try {
+        var s = sessionStorage.getItem('dsd_attr');
+        if (s) early = JSON.parse(s);
+      } catch (e) {}
+    }
+    early = early || {};
+
+    var p;
+    try { p = new URLSearchParams(window.location.search); } catch (e) { p = null; }
+
+    /* Try each name in order, from the early capture first, then the live URL. */
+    function g() {
+      var names = Array.prototype.slice.call(arguments);
+      var i;
+      for (i = 0; i < names.length; i++) {
+        if (early[names[i]]) return early[names[i]];
+      }
+      for (i = 0; i < names.length; i++) {
+        try {
+          var v = p && p.get(names[i]);
+          if (v) return v;
+        } catch (e) {}
+      }
+      return '';
+    }
+    function cookie(name) {
+      try {
+        var m = document.cookie.match('(^|;)\\s*' + name + '\\s*=\\s*([^;]+)');
+        return m ? m.pop() : '';
+      } catch (e) { return ''; }
+    }
+
+    var utm_source = g('ad_source', 'utm_source');
+    var fbclid = g('fbclid');
+    var derived = utm_source || (fbclid ? 'facebook' : '') ||
+      (document.referrer && document.referrer.indexOf(window.location.hostname) === -1 ? 'referral' : 'direct');
+
+    return {
+      utm_source: utm_source,
+      utm_medium: g('ad_medium', 'utm_medium'),
+      utm_campaign: g('ad_campaign', 'utm_campaign'),
+      utm_content: g('ad_content', 'utm_content'),
+      utm_term: g('ad_term', 'utm_term'),
+      placement: g('placement'),
+      fbclid: fbclid,
+      fbp: cookie('_fbp'),
+      fbc: cookie('_fbc'),
+      source: derived,
+      referrer: document.referrer || ''
+    };
+  })();
+
+  /* ---------- Analytics helpers (never throw) ---------- */
+  function tagClarity(key, value) {
+    try { if (typeof window.clarity === 'function') window.clarity('set', key, value); } catch (e) {}
+  }
+  function fbTrack(eventName, params) {
+    try { if (typeof window.fbq !== 'undefined') window.fbq('trackCustom', eventName, params || {}); } catch (e) {}
+  }
+
+  function postWebhook(payload) {
+    try {
+      fetch(WEBHOOK_URL, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(payload),
+        keepalive: true
+      })['catch'](function(err) { console.error('DSD webhook error:', err); });
+    } catch (e) { console.error('DSD webhook error:', e); }
+  }
+
+  function splitName(name) {
+    var parts = (name || '').trim().replace(/\s+/g, ' ').split(' ');
+    return { first: parts[0] || '', last: parts.slice(1).join(' ') || '' };
+  }
+
+  function digitsOnly(v) { return (v || '').replace(/\D/g, ''); }
+
+  function validEmail(v) {
+    return /^[^\s@]+@[^\s@]+\.[a-z]{2,}$/i.test((v || '').trim());
+  }
+
+  function checked(name) {
+    var el = document.querySelector('input[name="' + name + '"]:checked');
+    return el ? el.value : '';
+  }
+
+  function basePayload() {
+    var name = $('dsdName').value.trim();
+    var n = splitName(name);
+    return {
+      dsd_lead_id: DSD_LEAD_ID,
+      full_name: name,
+      first_name: n.first,
+      last_name: n.last,
+      email: $('dsdEmail').value.trim(),
+      phone: $('dsdPhone').value.trim(),
+      phone_digits: digitsOnly($('dsdPhone').value),
+      space: checked('space'),
+      project_description: '',
+      timeline: '',
+      budget: '',
+      sms_consent: true,
+      sms_consent_method: 'inline_disclosure_on_continue',
+      sms_marketing_consent: false,
+      page_url: window.location.href,
+      utm_source: ATTR.utm_source,
+      utm_medium: ATTR.utm_medium,
+      utm_campaign: ATTR.utm_campaign,
+      utm_content: ATTR.utm_content,
+      utm_term: ATTR.utm_term,
+      placement: ATTR.placement,
+      fbclid: ATTR.fbclid,
+      fbp: ATTR.fbp,
+      fbc: ATTR.fbc,
+      source: ATTR.source,
+      referrer: ATTR.referrer
+    };
+  }
+
+  /* Fires ONLY when the visitor leaves without completing the form.
+
+     Why not on step 2: sending a partial AND a full submission enrolls the same
+     contact in the GHL workflow twice, ~15s apart. The two runs write the same
+     contact record concurrently and attribution fields end up blank. A single
+     webhook per session is the only configuration that reliably writes UTMs.
+     So the partial is now an abandonment signal, not a progress signal. */
+  function sendPartialLead() {
+    if (fullSent || partialSent) return;
+    var p = basePayload();
+    if (!p.full_name || p.full_name.length < 2) return;
+    if (!validEmail(p.email)) return;
+    if (p.phone_digits.length !== 10) return;
+    partialSent = true;
+    partialFingerprint = p.full_name + '|' + p.email + '|' + p.phone_digits;
+    p.project_description = $('dsdDesc') ? $('dsdDesc').value.trim() : '';
+    p.timeline = checked('timeline');
+    p.budget = checked('budget');
+    p.submission_stage = 'partial_step1';
+    p.abandoned_at_step = String(step);
+    postWebhook(p);
+    fbTrack('DSDPartialLead', { content_name: 'partial_step1' });
+    tagClarity('dsd_partial', 'yes');
+  }
+
+  /* Fires at most ONCE per session, even if the visitor closes the calendar and
+     clicks "Proceed to Calendar Booking" again. A second webhook here would
+     re-trigger the GHL workflow (Allow Re-entry is ON) and double-text the lead. */
+  function sendFullSubmission() {
+    if (fullSent) return;
+    fullSent = true;
+    var p = basePayload();
+    p.project_description = $('dsdDesc').value.trim();
+    p.timeline = checked('timeline');
+    p.budget = checked('budget');
+    p.submission_stage = 'form_submitted';
+    postWebhook(p);
+    try { if (typeof window.fbq !== 'undefined') window.fbq('track', 'Lead', { content_name: 'form_submitted' }); } catch (e) {}
+    tagClarity('dsd_submitted', 'yes');
+  }
+
+  /* ---------- Navigation ---------- */
+  function updateProgress() {
+    $('dsdProgress').style.width = ((step / TOTAL_STEPS) * 100) + '%';
+  }
+
+  function showStep(n) {
+    qa('.dsd-step').forEach(function(s) { s.classList.remove('dsd-active'); });
+    var t = document.querySelector('.dsd-step[data-step="' + n + '"]');
+    if (t) t.classList.add('dsd-active');
+    if (n > 1) $('dsdBack').classList.remove('dsd-hidden');
+    else $('dsdBack').classList.add('dsd-hidden');
+    step = n;
+    updateProgress();
+    tagClarity('dsd_step', 'step_' + n);
+    fbTrack('DSDFormStep', { step: n });
+    try {
+      var card = document.querySelector('.dsd-embed .dsd-card');
+      if (card && card.getBoundingClientRect().top < 0) {
+        card.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      }
+    } catch (e) {}
+  }
+
+  function clearErrors() {
+    qa('.dsd-err').forEach(function(e) { e.classList.remove('dsd-show'); });
+    qa('.dsd-field-err').forEach(function(e) { e.classList.remove('dsd-field-err'); });
+  }
+
+  function fail(errId, fieldEl) {
+    $(errId).classList.add('dsd-show');
+    if (fieldEl) {
+      fieldEl.classList.add('dsd-field-err');
+      try { fieldEl.focus({ preventScroll: true }); } catch (e) {}
+    }
+    try { $(errId).scrollIntoView({ behavior: 'smooth', block: 'center' }); } catch (e) {}
+  }
+
+  function goNext(from) {
+    clearErrors();
+
+    if (from === 1) {
+      if (!checked('space')) { fail('dsdErr1'); return; }
+    }
+
+    if (from === 2) {
+      var ok = true;
+      var nm = $('dsdName'), em = $('dsdEmail'), ph = $('dsdPhone');
+      if (digitsOnly(ph.value).length !== 10) { ph.classList.add('dsd-field-err'); $('dsdErrPhone').classList.add('dsd-show'); ok = false; }
+      if (!validEmail(em.value)) { em.classList.add('dsd-field-err'); $('dsdErrEmail').classList.add('dsd-show'); ok = false; }
+      if (nm.value.trim().length < 2) { nm.classList.add('dsd-field-err'); $('dsdErrName').classList.add('dsd-show'); ok = false; }
+      if (!ok) {
+        var firstErr = document.querySelector('.dsd-step[data-step="2"] .dsd-field-err');
+        if (firstErr) { try { firstErr.focus({ preventScroll: true }); firstErr.scrollIntoView({ behavior: 'smooth', block: 'center' }); } catch (e) {} }
+        return;
+      }
+      /* No webhook here. The partial fires only if they leave (see init). */
+      tagClarity('dsd_contact_captured', 'yes');
+    }
+
+    if (from === 3) {
+      if (!checked('timeline')) { fail('dsdErr3'); return; }
+    }
+
+    showStep(from + 1);
+  }
+
+  function proceedToCalendar() {
+    clearErrors();
+    if (!checked('budget')) { fail('dsdErr4'); return; }
+
+    sendFullSubmission();
+
+    var n = splitName($('dsdName').value.trim());
+    var params = new URLSearchParams({
+      first_name: n.first,
+      last_name: n.last,
+      email: $('dsdEmail').value.trim(),
+      phone: $('dsdPhone').value.trim()
+    });
+    $('dsdCalIframe').src = CAL_URL + '?' + params.toString();
+    $('dsdOverlay').classList.add('dsd-open');
+    document.body.style.overflow = 'hidden';
+    tagClarity('dsd_calendar_opened', 'yes');
+  }
+
+  function closeCalendar() {
+    $('dsdOverlay').classList.remove('dsd-open');
+    document.body.style.overflow = '';
+  }
+
+  function finishBooking() {
+    closeCalendar();
+    showThanks();
+    tagClarity('dsd_booked_selfreported', 'yes');
+    fbTrack('DSDBookingConfirmed', {});
+  }
+
+  function showThanks() {
+    $('dsdForm').style.display = 'none';
+    $('dsdBack').style.display = 'none';
+    $('dsdThanks').classList.add('dsd-active');
+    $('dsdProgress').style.width = '100%';
+    try { $('dsdThanks').scrollIntoView({ behavior: 'smooth', block: 'center' }); } catch (e) {}
+  }
+
+  /* ---------- Init (does NOT depend on DOMContentLoaded) ---------- */
+  function init() {
+    if (!$('dsdForm')) return;
+
+    // Block implicit form submission (Enter key / mobile "Go") which would reload the page.
+    $('dsdForm').addEventListener('submit', function(e) { e.preventDefault(); return false; });
+
+    // Enter key advances the step instead of submitting.
+    $('dsdForm').addEventListener('keydown', function(e) {
+      if (e.key === 'Enter' && e.target && e.target.tagName !== 'TEXTAREA') {
+        e.preventDefault();
+        if (step < TOTAL_STEPS) goNext(step);
+        else proceedToCalendar();
+      }
+    });
+
+    qa('.dsd-next-btn[data-next]').forEach(function(btn) {
+      btn.addEventListener('click', function() { goNext(parseInt(btn.getAttribute('data-next'), 10)); });
+    });
+
+    $('dsdBack').addEventListener('click', function() { if (step > 1) showStep(step - 1); });
+    $('dsdProceedBtn').addEventListener('click', proceedToCalendar);
+    $('dsdOverlayClose').addEventListener('click', closeCalendar);
+    $('dsdFooterBtn').addEventListener('click', finishBooking);
+
+    $('dsdOverlay').addEventListener('click', function(e) {
+      if (e.target === $('dsdOverlay')) closeCalendar();
+    });
+
+    document.addEventListener('keydown', function(e) {
+      if (e.key === 'Escape' && $('dsdOverlay').classList.contains('dsd-open')) closeCalendar();
+    });
+
+    // Auto-advance on radio selection for single-choice steps.
+    qa('.dsd-step[data-step="1"] input[name="space"]').forEach(function(r) {
+      r.addEventListener('change', function() { setTimeout(function() { goNext(1); }, 220); });
+    });
+    qa('.dsd-step[data-step="3"] input[name="timeline"]').forEach(function(r) {
+      r.addEventListener('change', function() { setTimeout(function() { goNext(3); }, 220); });
+    });
+
+    // Phone formatting
+    $('dsdPhone').addEventListener('input', function(e) {
+      var v = digitsOnly(e.target.value);
+      if (v.length > 10) v = v.slice(0, 10);
+      if (v.length >= 7) v = '(' + v.slice(0, 3) + ') ' + v.slice(3, 6) + '-' + v.slice(6);
+      else if (v.length >= 4) v = '(' + v.slice(0, 3) + ') ' + v.slice(3);
+      else if (v.length >= 1) v = '(' + v;
+      e.target.value = v;
+    });
+
+    // Clear field error as soon as the user starts fixing it.
+    ['dsdName', 'dsdEmail', 'dsdPhone'].forEach(function(id) {
+      $(id).addEventListener('input', function() { $(id).classList.remove('dsd-field-err'); });
+    });
+
+    /* Abandonment capture. Exactly one webhook per session:
+       either the full submission, or this — never both.
+
+       pagehide/beforeunload mean a real navigation away, so fire immediately.
+       visibilitychange only means the tab lost focus — someone checking a text
+       and coming back would otherwise fire a partial AND later a full, which is
+       the double-enrollment that blanks attribution. So it arms a timer instead,
+       cancelled if they return. */
+    var abandonTimer = null;
+    var ABANDON_GRACE_MS = 45000;
+
+    function captureIfAbandoned() {
+      if (fullSent || partialSent) return;
+      if (step < 2) return;
+      sendPartialLead();
+    }
+
+    function cancelAbandonTimer() {
+      if (abandonTimer) { clearTimeout(abandonTimer); abandonTimer = null; }
+    }
+
+    document.addEventListener('visibilitychange', function() {
+      if (document.visibilityState === 'hidden') {
+        cancelAbandonTimer();
+        if (fullSent || partialSent || step < 2) return;
+        abandonTimer = setTimeout(captureIfAbandoned, ABANDON_GRACE_MS);
+      } else {
+        cancelAbandonTimer();
+      }
+    });
+
+    window.addEventListener('pagehide', function() { cancelAbandonTimer(); captureIfAbandoned(); });
+    window.addEventListener('beforeunload', function() { cancelAbandonTimer(); captureIfAbandoned(); });
+
+    updateProgress();
+    tagClarity('dsd_step', 'step_1');
+    tagClarity('dsd_utm_source', ATTR.source);
+  }
+
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', init);
+  } else {
+    init();
+  }
+})();
+</script>
